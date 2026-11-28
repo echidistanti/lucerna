@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lucerna
+Comment=Filtro luce blu via DDC/CI
+Exec=lucerna
+Icon=lucerna
+Categories=Utility;
+Terminal=false
