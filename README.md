@@ -221,3 +221,7 @@ cargo test
 | `appimage.sh` | AppImage build. |
 
 Main dependencies: [`ddc-hi`](https://crates.io/crates/ddc-hi) for DDC/CI, [`ksni`](https://crates.io/crates/ksni) for the StatusNotifierItem icon, [`sunrise`](https://crates.io/crates/sunrise) for sunrise and sunset, [`chrono`](https://crates.io/crates/chrono), [`serde`](https://crates.io/crates/serde) and [`toml`](https://crates.io/crates/toml) for time and configuration, [`ctrlc`](https://crates.io/crates/ctrlc) for exit signals.
+
+## License
+
+[MIT](LICENSE)

@@ -2,6 +2,7 @@
 name = "lucerna"
 version = "0.1.2"
 edition = "2024"
+license = "MIT"
 
 [dependencies]
 chrono = "0.4.45"
