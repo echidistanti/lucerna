@@ -97,6 +97,17 @@ fn save_config(path: &Path, cfg: &Config) {
     }
 }
 
+/// Modalità dopo un clic sull'icona: giorno se ora è notte, notte se ora è giorno.
+/// Da alba/tramonto o orari fissi decide la temperatura attuale (più vicina a quale estremo).
+fn click_mode(cfg: &Config, temp: u32) -> Mode {
+    let night_now = match cfg.mode {
+        Mode::On => true,
+        Mode::Off => false,
+        Mode::Auto | Mode::Fixed => temp.abs_diff(cfg.night_temp) < temp.abs_diff(cfg.day_temp),
+    };
+    if night_now { Mode::Off } else { Mode::On }
+}
+
 fn minutes(t: NaiveTime) -> f64 {
     t.num_seconds_from_midnight() as f64 / 60.0
 }
@@ -257,6 +268,10 @@ impl ksni::Tray for Tray {
     }
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {
         vec![icon(self.temp, self.cfg.mode == Mode::Off)]
+    }
+    fn activate(&mut self, _x: i32, _y: i32) {
+        self.cfg.mode = click_mode(&self.cfg, self.temp);
+        self.changed();
     }
     fn tool_tip(&self) -> ksni::ToolTip {
         ksni::ToolTip { title: format!("Lucerna · {} K", self.temp), ..Default::default() }
@@ -448,6 +463,18 @@ mod tests {
         assert_eq!(target_temp(&c, noon).unwrap(), 3500);
         c.mode = Mode::Off;
         assert_eq!(target_temp(&c, night).unwrap(), 6500);
+    }
+
+    #[test]
+    fn click_alternates_night_and_day() {
+        let mut c = Config::default();
+        assert_eq!(click_mode(&c, 3500), Mode::Off); // auto, di notte
+        assert_eq!(click_mode(&c, 6500), Mode::On); // auto, di giorno
+        assert_eq!(click_mode(&c, 4200), Mode::Off); // a metà della rampa, già più notte che giorno
+        c.mode = Mode::On;
+        assert_eq!(click_mode(&c, 6500), Mode::Off); // conta la modalità, non la temperatura non ancora aggiornata
+        c.mode = Mode::Off;
+        assert_eq!(click_mode(&c, 3500), Mode::On);
     }
 
     #[test]

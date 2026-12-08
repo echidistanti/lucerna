@@ -104,6 +104,8 @@ AppImages require FUSE (`fusermount3`), already present on Fedora and on recent 
 
 The icon is a disc in the colour of the current temperature: white during the day, orange at night, grey when Lucerna is off. Hovering over it shows the temperature in kelvin.
 
+**Left click** switches between night and day. If the screen is currently warm (night, or more than halfway through a fade), the click selects **Spento** (Off); otherwise it selects **Sempre attivo** (Always on). Clicking again switches back. To return to automatic mode, choose **Alba e tramonto** or **Orari fissi** from the menu. On COSMIC and KDE Plasma the menu opens with the **right click**; other notification areas may open the menu on left click instead.
+
 Menu items:
 
 | Item | Effect |
