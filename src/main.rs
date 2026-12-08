@@ -58,9 +58,7 @@ impl Default for Config {
 }
 
 fn xdg_dir(var: &str, fallback: &str) -> PathBuf {
-    std::env::var_os(var)
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(fallback))
+    std::env::var_os(var).map(PathBuf::from).unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(fallback))
 }
 
 fn autostart_path() -> PathBuf {
@@ -90,8 +88,7 @@ fn read_config(path: &Path) -> Result<Config, String> {
 
 // shortcut: riscrive il file da zero e perde eventuali commenti, passare a toml_edit se serve conservarli
 fn save_config(path: &Path, cfg: &Config) {
-    let res = fs::create_dir_all(path.parent().unwrap())
-        .and_then(|_| fs::write(path, toml::to_string_pretty(cfg).unwrap()));
+    let res = fs::create_dir_all(path.parent().unwrap()).and_then(|_| fs::write(path, toml::to_string_pretty(cfg).unwrap()));
     if let Err(e) = res {
         eprintln!("lucerna: impossibile salvare {}: {e}", path.display());
     }
@@ -150,7 +147,13 @@ fn rgb_factors(kelvin: u32) -> [f64; 3] {
         let t = k / 100.0;
         let r = if t <= 66.0 { 255.0 } else { 329.698727446 * (t - 60.0).powf(-0.1332047592) };
         let g = if t <= 66.0 { 99.4708025861 * t.ln() - 161.1195681661 } else { 288.1221695283 * (t - 60.0).powf(-0.0755148492) };
-        let b = if t >= 66.0 { 255.0 } else if t <= 19.0 { 0.0 } else { 138.5177312231 * (t - 10.0).ln() - 305.0447927307 };
+        let b = if t >= 66.0 {
+            255.0
+        } else if t <= 19.0 {
+            0.0
+        } else {
+            138.5177312231 * (t - 10.0).ln() - 305.0447927307
+        };
         [r, g, b].map(|c| c.clamp(0.0, 255.0))
     }
     let (c, n) = (raw(kelvin.clamp(1000, 40000) as f64), raw(6500.0));
@@ -160,8 +163,8 @@ fn rgb_factors(kelvin: u32) -> [f64; 3] {
 struct Monitor {
     display: Display,
     key: String,
-    base: [u16; 3],          // guadagni originali, da ripristinare all'uscita
-    last: Option<[u16; 3]>,  // ultimi valori scritti, per non riscrivere la NVRAM del monitor a vuoto
+    base: [u16; 3],         // guadagni originali, da ripristinare all'uscita
+    last: Option<[u16; 3]>, // ultimi valori scritti, per non riscrivere la NVRAM del monitor a vuoto
 }
 
 type Baselines = HashMap<String, [u16; 3]>;
