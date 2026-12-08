@@ -214,7 +214,9 @@ cargo test
 ./appimage.sh
 ```
 
-`appimage.sh` builds in release mode, downloads the official AppImage runtime (type2-runtime) once into `target/`, writes the update information into the runtime, creates the squashfs image and produces `Lucerna-<version>-x86_64.AppImage` and `Lucerna-<version>-x86_64.AppImage.zsync` in the project folder. appimagetool is not needed. Attach both files to the release.
+`appimage.sh` builds in release mode, downloads the official AppImage runtime (type2-runtime) once into `target/`, writes the update information into the runtime, creates the squashfs image and produces `Lucerna-<version>-x86_64.AppImage` and `Lucerna-<version>-x86_64.AppImage.zsync` in the project folder. appimagetool is not needed.
+
+**Releases are built by GitHub.** Publishing a release with a tag that matches the version in `Cargo.toml` (`v0.1.4` for `0.1.4`) starts `release.yml`, which builds the AppImage on Ubuntu 22.04 and attaches it with its `.zsync` file. `ci.yml` checks the formatting, runs clippy and the tests and builds the AppImage on every push; its AppImage is kept for a week.
 
 ### Layout
 
@@ -223,6 +225,7 @@ cargo test
 | `src/main.rs` | The whole program: configuration, temperature calculation, DDC/CI, tray, tests. |
 | `assets/` | AppImage icon and .desktop file. |
 | `appimage.sh` | AppImage build. |
+| `.github/workflows/` | `ci.yml` (checks and AppImage on every push) and `release.yml` (AppImage and .zsync on the release). |
 
 Main dependencies: [`ddc-hi`](https://crates.io/crates/ddc-hi) for DDC/CI, [`ksni`](https://crates.io/crates/ksni) for the StatusNotifierItem icon, [`sunrise`](https://crates.io/crates/sunrise) for sunrise and sunset, [`chrono`](https://crates.io/crates/chrono), [`serde`](https://crates.io/crates/serde) and [`toml`](https://crates.io/crates/toml) for time and configuration, [`ctrlc`](https://crates.io/crates/ctrlc) for exit signals.
 

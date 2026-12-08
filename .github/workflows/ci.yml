@@ -1,0 +1,49 @@
+name: CI
+
+# Every push checks the formatting, runs clippy and the tests, and builds the AppImage the same way a release does.
+# The AppImage and its .zsync are kept for a week as artifacts, to try them before a release is made.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Install the libudev headers
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+  # Built on the oldest Ubuntu still offered, so the AppImage runs on anything newer than that.
+  appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install what appimage.sh needs
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev squashfs-tools zsync
+      - name: Build the AppImage
+        run: sh appimage.sh
+      - name: Check the update information
+        run: |
+          chmod +x Lucerna-*-x86_64.AppImage
+          info=$(./Lucerna-*-x86_64.AppImage --appimage-updateinformation)
+          echo "$info"
+          test "$info" = 'gh-releases-zsync|echidistanti|lucerna|latest|Lucerna-*-x86_64.AppImage.zsync'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lucerna-linux-x86_64-appimage
+          path: |
+            Lucerna-*-x86_64.AppImage
+            Lucerna-*-x86_64.AppImage.zsync
+          retention-days: 7

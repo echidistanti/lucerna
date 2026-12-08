@@ -1,0 +1,44 @@
+name: Release
+
+# Publishing a release builds Lucerna-<version>-x86_64.AppImage on GitHub and attaches it with its .zsync file,
+# which is what AppImage updaters (Gear Lever, AppImageUpdate) read to find and fetch the next release.
+# The tag must match the version in Cargo.toml (v0.1.4 for version = "0.1.4").
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.4)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  appimage:
+    # The oldest Ubuntu still offered: an AppImage runs on anything with a glibc at least as new as the one it was built on.
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install what appimage.sh needs
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev squashfs-tools zsync
+
+      - name: Check that the tag matches Cargo.toml
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          test "$version" = "${TAG#v}" || { echo "tag $TAG does not match version $version in Cargo.toml" >&2; exit 1; }
+
+      - name: Build the AppImage and attach it, with its .zsync, to the release
+        run: |
+          sh appimage.sh
+          version="${TAG#v}"
+          gh release upload "$TAG" "Lucerna-$version-x86_64.AppImage" "Lucerna-$version-x86_64.AppImage.zsync" --repo "$GITHUB_REPOSITORY" --clobber
