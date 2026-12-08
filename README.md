@@ -100,6 +100,8 @@ To start it at every login, tick **Avvia all'accesso** (Start at login) in the i
 
 AppImages require FUSE (`fusermount3`), already present on Fedora and on recent distributions.
 
+The AppImage carries its update information (GitHub releases, `gh-releases-zsync`), so Gear Lever, AppImageUpdate and similar tools tell you when a newer release is out and download only what changed; the `.zsync` file beside it on the release is what they read.
+
 ## Usage
 
 The icon is a disc in the colour of the current temperature: white during the day, orange at night, grey when Lucerna is off. Hovering over it shows the temperature in kelvin.
@@ -204,15 +206,15 @@ To uninstall: untick **Avvia all'accesso**, quit, delete the AppImage and the `~
 
 ## Building
 
-You need stable Rust, the libudev headers and squashfs-tools:
+You need stable Rust, the libudev headers, squashfs-tools and zsync:
 
 ```sh
-sudo dnf install systemd-devel squashfs-tools    # Fedora
+sudo dnf install systemd-devel squashfs-tools zsync    # Fedora
 cargo test
 ./appimage.sh
 ```
 
-`appimage.sh` builds in release mode, downloads the official AppImage runtime (type2-runtime) once into `target/`, creates the squashfs image and produces `Lucerna-<version>-x86_64.AppImage` in the project folder. appimagetool is not needed.
+`appimage.sh` builds in release mode, downloads the official AppImage runtime (type2-runtime) once into `target/`, writes the update information into the runtime, creates the squashfs image and produces `Lucerna-<version>-x86_64.AppImage` and `Lucerna-<version>-x86_64.AppImage.zsync` in the project folder. appimagetool is not needed. Attach both files to the release.
 
 ### Layout
 
